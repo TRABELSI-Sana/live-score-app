@@ -17,6 +17,8 @@ jobs:
     name: Test, build and push images
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     permissions:
       contents: read
     steps:
@@ -169,12 +171,17 @@ jobs:
           printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
 
       - name: Prepare versioned Kubernetes manifests
+        env:
+          RELEASE_VERSION: ${{ needs.build_push.outputs.version }}
         run: |
           python3 - <<'PYTHON'
+          import os
           import shutil
           from pathlib import Path
           import deploy
-          deploy.render_deployment(deploy.version())
+          release = os.environ["RELEASE_VERSION"]
+          deploy.semver(release)
+          deploy.render_deployment(release)
           Path("rendered").mkdir()
           for path in Path("k8s").glob("*.yaml"):
               shutil.copy2(path, Path("rendered") / path.name)
