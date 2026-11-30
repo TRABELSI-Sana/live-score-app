@@ -38,6 +38,12 @@ data:
       default /usr/share/nginx/html-online;
     }
 
+    # Match the original request so internal index resolution cannot redirect.
+    map $request_uri $page_without_slash {
+      default "";
+      ~^(/(?:en-direct|(?:guides|news|teams|competitions)(?:/[a-z0-9-]+)?))/+(?:\?.*)?$ $1;
+    }
+
     server {
       listen 80;
       server_name _;
@@ -64,9 +70,6 @@ data:
 
       location = /sitemap.xml {
         default_type application/xml;
-        if ($host = livefoot.tn) {
-          rewrite ^ /sitemap-tn.xml break;
-        }
         try_files /sitemap.xml =404;
       }
 
@@ -76,6 +79,10 @@ data:
       }
 
       location / {
+        absolute_redirect off;
+        if ($page_without_slash != "") {
+          return 301 $page_without_slash$is_args$args;
+        }
         add_header Cache-Control "no-cache";
         try_files $uri/index.html $uri $uri/ /index.html;
       }

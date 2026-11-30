@@ -7,12 +7,10 @@ import { teams } from '../src/app/content/teams.ts';
 import { competitions } from '../src/app/content/competitions.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const today = new Date().toISOString().slice(0, 10);
 
 function entry(loc, lastmod, changefreq, priority) {
   return (base) => `  <url>
-    <loc>${base}${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <loc>${base}${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://livefoot.online${loc}"/>
@@ -22,12 +20,12 @@ function entry(loc, lastmod, changefreq, priority) {
 }
 
 const entries = [
-  entry('/', today, 'always', '1.0'),
-  entry('/en-direct', today, 'always', '0.9'),
-  entry('/guides', today, 'weekly', '0.8'),
-  entry('/news', today, 'weekly', '0.8'),
-  entry('/teams', today, 'weekly', '0.8'),
-  entry('/competitions', today, 'weekly', '0.8'),
+  entry('/', null, 'always', '1.0'),
+  entry('/en-direct', null, 'always', '0.9'),
+  entry('/guides', null, 'weekly', '0.8'),
+  entry('/news', null, 'weekly', '0.8'),
+  entry('/teams', null, 'weekly', '0.8'),
+  entry('/competitions', null, 'weekly', '0.8'),
   ...articles.map((a) => entry(`/news/${a.slug}`, a.updatedAt, 'monthly', '0.7')),
   ...teams.map((t) => entry(`/teams/${t.slug}`, t.updatedAt, 'weekly', '0.7')),
   ...competitions.map((c) => entry(`/competitions/${c.slug}`, c.updatedAt, 'weekly', '0.8')),
@@ -45,4 +43,4 @@ ${entries.map((e) => e(base)).join('\n')}
 
 writeFileSync(resolve(root, 'public/sitemap.xml'), buildSitemap('https://livefoot.online'));
 writeFileSync(resolve(root, 'public/sitemap-tn.xml'), buildSitemap('https://livefoot.tn'));
-console.log(`Sitemaps generated: ${entries.length} URLs (${today})`);
+console.log(`Sitemaps generated: ${entries.length} URLs`);
